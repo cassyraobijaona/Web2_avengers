@@ -1,55 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-export default function CharacterList({ onEdit }) {
+function CharacterList({ onEdit }) {
   const [characters, setCharacters] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
-
-  const fetchCharacters = () => {
-    setLoading(true);
-    fetch("http://localhost:5000/characters")
-      .then(res => res.json())
-      .then(data => {
-        setCharacters(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setMessage("Erreur lors du chargement des personnages");
-        setLoading(false);
-      });
-  };
 
   useEffect(() => {
-    fetchCharacters();
+    fetch('http://localhost:5000/characters')
+      .then(res => res.json())
+      .then(data => setCharacters(data));
   }, []);
 
-  const deleteCharacter = (id) => {
-    if (!window.confirm("Supprimer ce personnage ?")) return;
-    fetch(`http://localhost:5000/characters/${id}`, { method: "DELETE" })
-      .then(() => {
-        setMessage("Personnage supprimé avec succès !");
-        fetchCharacters();
-      })
-      .catch(() => setMessage("Erreur lors de la suppression"));
+  const handleDelete = async (id) => {
+    if (window.confirm("Voulez-vous vraiment supprimer ce personnage ?")) {
+      await fetch(`http://localhost:5000/characters/${id}`, {
+        method: 'DELETE'
+      });
+      setCharacters(characters.filter(c => c.id !== id));
+    }
   };
 
-  if (loading) return <p>Chargement...</p>;
-
   return (
-    <div>
-      <h2>Liste des personnages</h2>
-      {message && <div className="alert alert-info">{message}</div>}
-      <ul className="list-group">
-        {characters.map(c => (
-          <li key={c.id} className="list-group-item d-flex justify-content-between">
-            {c.name} ({c.universe})
-            <div>
-              <button className="btn btn-warning btn-sm me-2" onClick={() => onEdit(c.id)}>Modifier</button>
-              <button className="btn btn-danger btn-sm" onClick={() => deleteCharacter(c.id)}>Supprimer</button>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="table-container">
+      <table className="character-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Real Name</th>
+            <th>Universe</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {characters.map(c => (
+            <tr key={c.id}>
+              <td>{c.id}</td>
+              <td>{c.name}</td>
+              <td>{c.realName}</td>
+              <td>{c.universe}</td>
+              <td className="action-buttons">
+                <button className="btn-edit" onClick={() => onEdit(c.id)}>Modifier</button>
+                <button className="btn-delete" onClick={() => handleDelete(c.id)}>Supprimer</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
+
+export default CharacterList;
